@@ -16,8 +16,6 @@ Welcome to my personal portfolio website! This space serves as a showcase of my 
 
 =>PROJECTS
 
-=>PUBLICATIONS
-
 =>CERTIFICATIONS
 
 =>🌐CONTACT
@@ -42,15 +40,15 @@ In Education section, you will be able to see the level of my education in SSLC,
 
 =>JAVA
 
-=>PYTHON
+=>MERN STACK
+
+=>SYSTEM DESIGN
 
 =>GITHUB
 
 =>CANVA
 
 =VISUAL STUDIO CODE
-
-=>PYTHON IDLE
 
 =>INTELLIJ IDEA
 
@@ -59,6 +57,8 @@ In Education section, you will be able to see the level of my education in SSLC,
 =>ECLIPSE IDE
 
 =>NELTIFY
+
+=>RENDER
 
 # EXPERIENCE
 In Experience section, you will be able to find my Internship and Implant Training experience in the field of web development.
@@ -71,21 +71,18 @@ In Projects section, you will be able to find my some of the projects such as:
 
 =>AN ENHANCED SPEECH EMOTION RECOGNITION SYSTEM USING RNN COMPARED WITH CNN USING PYTHON, HTML, CSS, JAVASCRIPT
 
-=> CONSOLE BASED BANKING SYSTEM USING JAVA
+=> AI POWERED FITNESS TRACKER WEBSITE
 
-=> EDUCATIONAL NEWS WEBSITE USING HTML, CSS, JAVASCRIPT
+=> BRAINWAVE TO TALK WITH CHATBOT AND AI
 
-=> GUESS THE NUMBER GAME WEBSITE USING HTML, CSS, JAVASCRIPT
+=> PAYNOVA DIDITAL TRANSACTION PLATEFORM
 
-=> E-COMMERCE WEBSITE USING HTML, CSS, JAVASCRIPT
+=> AI POWERED SMART LEARNING & JOB RECOMMENDER(PATHPILOTAI)
 
-=> BMI CALCULATOR WEBSITE USING HTML, CSS, JAVASCRIPT
+=> PORTFOLIOWEBSITE
 
 and a button which acts as link to the live view of the websites and a button which acts as link to my Github profile which consists of more projects.
 
-# PUBLICATIONS
-In Publications section,you will be able to check out my publications in IEEE.
-An Enhanced Speech Emotion Recognition System using RNN compared with CNN.
 
 # CERTIFICATIONS 
 In Certifications section, you will be able to find the certifications that I have done with GREAT LEARNING, HACKERRANK, CODE CHEF, SCALER, Udemy in Python, Java, HTML, CSS, JavaScript, SQL.
@@ -95,4 +92,4 @@ In Contact section, you will be able to find a contact form through which you ca
 and some social media icons such as LinkedIn,Github,Instagram,G-mail
 
 # LIVE LINK TO MY PORTFOLIO WEBSITE:
-https://tharneshr-portfolio.netlify.app/
+
