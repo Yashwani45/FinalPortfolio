@@ -11,7 +11,6 @@ import Achievements from '../sections/Achievements';
 import BlogSection from '../sections/BlogSection';
 import Contact from '../sections/Contact';
 import Footer from '../sections/Footer';
-import CustomCursor from '../../components/CustomCursor';
 import InteractiveBackground from '../../components/InteractiveBackground';
 import CmdPalette from '../../components/CmdPalette';
 import { useSettings } from '../../context/SettingsContext';
@@ -53,7 +52,6 @@ const PortfolioHome = () => {
   return (
     <>
       {/* Premium UX Utilities */}
-      <CustomCursor />
       <InteractiveBackground />
       <CmdPalette />
 

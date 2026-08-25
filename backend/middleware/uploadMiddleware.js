@@ -54,17 +54,28 @@ export const handleFileUpload = async (req, res, next) => {
       const folderName = req.file.mimetype === 'application/pdf' ? 'portfolio_resumes' : 'portfolio_images';
       const resourceType = req.file.mimetype === 'application/pdf' ? 'raw' : 'image';
 
-      const uploadResult = await cloudinary.uploader.upload(localFilePath, {
-        folder: folderName,
-        resource_type: resourceType,
-      });
+      try {
+        const uploadResult = await cloudinary.uploader.upload(localFilePath, {
+          folder: folderName,
+          resource_type: resourceType,
+        });
 
-      // Delete the file from local storage after successful Cloudinary upload
-      fs.unlinkSync(localFilePath);
+        // Delete the file from local storage after successful Cloudinary upload
+        fs.unlinkSync(localFilePath);
 
-      // Replace req.file.path with the secure Cloudinary URL
-      req.file.path = uploadResult.secure_url;
-      console.log(`Cloudinary Upload Success: ${uploadResult.secure_url}`);
+        // Replace req.file.path with the secure Cloudinary URL
+        req.file.path = uploadResult.secure_url;
+        console.log(`Cloudinary Upload Success: ${uploadResult.secure_url}`);
+      } catch (cloudinaryError) {
+        console.warn('Cloudinary upload failed, falling back to local server storage:', cloudinaryError.message);
+        
+        // Fallback: build a relative/absolute path for serving locally
+        const serverUrl = `${req.protocol}://${req.get('host')}`;
+        // Clean path to use forward slashes
+        const cleanedPath = localFilePath.replace(/\\/g, '/');
+        req.file.path = `${serverUrl}/${cleanedPath}`;
+        console.log(`Local Fallback Upload Success: ${req.file.path}`);
+      }
     } else {
       // Fallback: build a relative/absolute path for serving locally
       const serverUrl = `${req.protocol}://${req.get('host')}`;

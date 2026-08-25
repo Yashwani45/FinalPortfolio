@@ -5,6 +5,51 @@ import Experience from '../models/Experience.js';
 // @access  Public
 export const getExperiences = async (req, res) => {
   try {
+    const expCount = await Experience.countDocuments();
+    if (expCount === 0) {
+      console.log('Experiences collection is empty. Auto-seeding 5 journey milestones...');
+      const seedExperiences = [
+        {
+          companyName: 'Self-Learning',
+          role: 'Curiosity Milestone',
+          duration: '2023',
+          description: 'Discovered web development by inspecting websites and wondering how they worked. Built my first HTML page and felt the thrill of creating something from nothing.',
+          technologies: ['HTML', 'CSS', 'JavaScript'],
+        },
+        {
+          companyName: 'Self-Learning',
+          role: 'Learning Fundamentals',
+          duration: 'Early 2024',
+          description: 'Dove deep into JavaScript, CSS layouts, and responsive design. Spent months building small projects that broke often and taught everything.',
+          technologies: ['JS', 'CSS Layouts', 'Java', 'SQL'],
+        },
+        {
+          companyName: 'Codesoft',
+          companyLogo: '/assets/mern.png',
+          role: 'Web Development Intern',
+          duration: 'Oct 2025 - Nov 2025',
+          description: 'Basics of HTML5, CSS3, JavaScript, and Canva. Built static web structures, styled elements with CSS layouts, and added interactivity using vanilla JS.',
+          technologies: ['HTML5', 'CSS3', 'JavaScript', 'Canva'],
+          completionCertificateUrl: '/assets/certifications/codesoft.jpeg',
+        },
+        {
+          companyName: 'Academic / Personal',
+          role: 'Building Real Products',
+          duration: 'Late 2025',
+          description: 'Built full-stack MERN products (Fitness Tracker, PayNova, PathPilot AI), published IEEE research on emotion recognition, and earned competitive programming badges.',
+          technologies: ['React', 'Node.js', 'Express', 'MongoDB', 'Tailwind'],
+        },
+        {
+          companyName: 'Self-Improvement',
+          role: 'Engineering Scalable Systems',
+          duration: 'Present',
+          description: 'Preparing for full-time engineering placement opportunities, system design interviews, and freelance web product projects.',
+          technologies: ['System Design', 'AWS', 'REST APIs', 'Full Stack MERN'],
+        }
+      ];
+      await Experience.insertMany(seedExperiences);
+    }
+
     const experiences = await Experience.find({}).sort({ createdAt: -1 });
     return res.status(200).json({ experiences });
   } catch (error) {

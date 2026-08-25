@@ -5,9 +5,28 @@ import Certificate from '../models/Certificate.js';
 // @access  Public
 export const getCertificates = async (req, res) => {
   const { category } = req.query;
-  const query = category ? { category } : {};
 
   try {
+    const certCount = await Certificate.countDocuments();
+    if (certCount === 0) {
+      console.log('Certificates collection is empty. Auto-seeding default certificates...');
+      const seedCertificates = [
+        { title: 'GFG 160 Algorithmic Challenge', issuer: 'GeeksforGeeks', issueDate: new Date('2025-12-15'), imageUrl: '/assets/certifications/gfg160.png', category: 'Programming' },
+        { title: 'Array Coding Certification', issuer: 'HackerRank', issueDate: new Date('2025-08-10'), imageUrl: '/assets/certifications/Arrays.png', category: 'Algorithms' },
+        { title: 'Python Programming', issuer: 'Great Learning', issueDate: new Date('2025-06-20'), imageUrl: '/assets/certifications/python.jpeg', category: 'Programming' },
+        { title: 'CodeChef Daily Streaks Streak', issuer: 'CodeChef', issueDate: new Date('2025-11-05'), imageUrl: '/assets/certifications/codechef.png', category: 'Competitive Programming' },
+        { title: 'SQL Problem Solving Badge', issuer: 'HackerRank', issueDate: new Date('2025-09-12'), imageUrl: '/assets/certifications/sqphackerrank.png', category: 'Databases' },
+        { title: 'HTML and CSS Development', issuer: 'Udemy', issueDate: new Date('2025-05-18'), imageUrl: '/assets/certifications/htmlcss.jpeg', category: 'Frontend' },
+        { title: 'Cisco Networking Essentials', issuer: 'Cisco Academy', issueDate: new Date('2025-07-22'), imageUrl: '/assets/certifications/cisco.png', category: 'Technical' },
+        { title: 'Edureka Web Technologies', issuer: 'Edureka', issueDate: new Date('2025-04-10'), imageUrl: '/assets/certifications/edureka.jpeg', category: 'Frontend' },
+        { title: 'Accenture Virtual Internship', issuer: 'Accenture', issueDate: new Date('2025-10-18'), imageUrl: '/assets/certifications/accenture.png', category: 'Internship' },
+        { title: 'Advanced CSS Layouts', issuer: 'HackerRank', issueDate: new Date('2025-09-02'), imageUrl: '/assets/certifications/css.png', category: 'Frontend' },
+        { title: 'Hackathon Contributor Certificate', issuer: 'Bansal College', issueDate: new Date('2025-10-30'), imageUrl: '/assets/certifications/hackathon.jpeg', category: 'Events' }
+      ];
+      await Certificate.insertMany(seedCertificates);
+    }
+
+    const query = category ? { category } : {};
     const certificates = await Certificate.find(query).sort({ issueDate: -1 });
     return res.status(200).json({ certificates });
   } catch (error) {

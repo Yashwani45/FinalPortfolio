@@ -1,69 +1,128 @@
+import jwt from "jsonwebtoken";
+import Admin from "../models/Admin.js";
+
+const generateToken = (res, adminId, role) => {
+  const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || "supersecretaccesskey123!";
+  const token = jwt.sign({ id: adminId, role }, secret, {
+    expiresIn: process.env.JWT_ACCESS_EXPIRY || "7d",
+  });
+
+  res.cookie("accessToken", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return token;
+};
+
+// ======================
+// LOGIN
+// ======================
 export const login = async (req, res) => {
-  const { email, password } = req.body;
-
-  // ======================
-  // ❌ VALIDATION
-  // ======================
-  if (!email || !password) {
-    return res.status(400).json({
-      message: 'Email and password are required'
-    });
-  }
-
   try {
-    // ======================
-    // 🔐 HARD CODED ADMIN
-    // ======================
-    const ADMIN_EMAIL = "admin@gmail.com";
-    const ADMIN_PASSWORD = "admin123";
+    const { email, password } = req.body;
 
-    // ======================
-    // 🔍 CHECK CREDENTIALS
-    // ======================
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      return res.status(200).json({
-        message: 'Login successful',
-        user: {
-          email: ADMIN_EMAIL,
-          role: 'admin'
-        }
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and Password are required",
       });
     }
 
-    // ======================
-    // ❌ INVALID LOGIN
-    // ======================
-    return res.status(401).json({
-      message: 'Invalid email or password'
+    const admin = await Admin.findOne({
+      email: email.toLowerCase(),
+    }).select("+password");
+
+    if (!admin) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid Email or Password",
+      });
+    }
+
+    const isMatch = await admin.comparePassword(password);
+
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid Email or Password",
+      });
+    }
+
+    admin.lastLogin = new Date();
+    await admin.save();
+
+    const token = generateToken(res, admin._id, admin.role);
+
+    res.status(200).json({
+      success: true,
+      message: "Login Successful",
+      token,
+      user: {
+        id: admin._id,
+        name: admin.fullName,
+        email: admin.email,
+        role: admin.role,
+        avatar: admin.avatar,
+      },
     });
 
   } catch (error) {
-    return res.status(500).json({
-      message: 'Server error',
-      error: error.message
+    console.log(error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
     });
   }
 };
 
-
 // ======================
-// 🚪 LOGOUT (OPTIONAL)
+// LOGOUT
 // ======================
 export const logout = async (req, res) => {
-  return res.status(200).json({
-    message: 'Logged out successfully'
+  res.cookie("accessToken", "", {
+    httpOnly: true,
+    expires: new Date(0),
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Logout Successful",
   });
 };
 
 
 // ======================
-// 👤 GET ME (STATIC)
+// GET CURRENT ADMIN
 // ======================
 export const getMe = async (req, res) => {
-  return res.status(200).json({
-    user: {
-      email: "admin@gmail.com",
-      role: "admin"
+
+  try {
+
+    const admin = await Admin.findById(req.admin.id);
+
+    if (!admin) {
+      return res.status(404).json({
+        success: false,
+        message: "Admin not found",
+      });
     }
-  });
+
+    res.json({
+      success: true,
+      user: admin,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  }
+
 };

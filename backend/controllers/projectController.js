@@ -5,12 +5,92 @@ import Project from '../models/Project.js';
 // @access  Public
 export const getProjects = async (req, res) => {
   const { category, featured } = req.query;
-  const query = {};
-
-  if (category) query.category = category;
-  if (featured === 'true') query.featured = true;
 
   try {
+    const projCount = await Project.countDocuments();
+    if (projCount === 0) {
+      console.log('Projects collection is empty. Auto-seeding default projects...');
+      const seedProjects = [
+        {
+          title: 'Fitness Tracker Website',
+          category: 'Web Development',
+          thumbnail: '/assets/output.png',
+          description: 'An AI-powered web dashboard that logs, tracks, and charts fitness metrics, workout regimens, and nutritional intake.',
+          techStack: ['HTML5', 'CSS3', 'JavaScript', 'Vanilla CSS'],
+          githubLink: 'https://github.com/Yashwani45/FitnessTracker/',
+          liveLink: '',
+          featured: true,
+          status: 'Completed',
+          displayOrder: 1
+        },
+        {
+          title: 'Brainwave-UI',
+          category: 'UI/UX Design',
+          thumbnail: '/assets/brainwave.jpeg',
+          description: 'A beautiful, modern, luxury landing page layout highlighting next-gen AI tech features with responsive design.',
+          techStack: ['React', 'Tailwind CSS', 'Framer Motion'],
+          githubLink: 'https://github.com/Yashwani45/Brainwave-UI/',
+          liveLink: '',
+          featured: true,
+          status: 'Completed',
+          displayOrder: 2
+        },
+        {
+          title: 'PayNova Digital Transaction Platform',
+          category: 'Web Development',
+          thumbnail: '/assets/paynova.jpeg',
+          description: 'A digital payment layout with client dashboard panels to initiate mock transactions, view ledger reports, and transfer funds.',
+          techStack: ['HTML5', 'CSS3', 'JavaScript', 'SQL'],
+          githubLink: 'https://github.com/Yashwani45/PayNova/',
+          liveLink: '',
+          featured: false,
+          status: 'Completed',
+          displayOrder: 3
+        },
+        {
+          title: 'Calculator Pro Website',
+          category: 'Web Development',
+          thumbnail: '/assets/calculator.jpeg',
+          description: 'An advanced web calculator supporting math functions, neat button ripple hover states, and history logs.',
+          techStack: ['HTML5', 'CSS3', 'JavaScript'],
+          githubLink: 'https://github.com/Yashwani45/Calculaterpro/',
+          liveLink: '',
+          featured: false,
+          status: 'Completed',
+          displayOrder: 4
+        },
+        {
+          title: 'AI Powered Smart Learning & Job Recommender',
+          category: 'AI/ML',
+          thumbnail: '/assets/path.png',
+          description: 'PathPilotAI - A learning pathway builder and job recommendation engine leveraging ML algorithms to parse skill sets.',
+          techStack: ['Python', 'HTML5', 'CSS3', 'JavaScript'],
+          githubLink: 'https://github.com/Yashwani45/url-short/',
+          liveLink: '',
+          featured: true,
+          status: 'Completed',
+          displayOrder: 5
+        },
+        {
+          title: 'Personal Portfolio Website',
+          category: 'Web Development',
+          thumbnail: '/assets/port.png',
+          description: 'A static developer showcase highlighting skills, credentials, certifications, and academic performance.',
+          techStack: ['HTML5', 'CSS3', 'JavaScript'],
+          githubLink: 'https://github.com/Yashwani45/Personal-Portfolio-main',
+          liveLink: 'https://portfolio-site-9840.onrender.com',
+          featured: true,
+          status: 'Completed',
+          displayOrder: 6
+        }
+      ];
+      await Project.insertMany(seedProjects);
+    }
+
+    const query = {};
+    if (category) query.category = category;
+    if (featured === 'true') query.featured = true;
+
     const projects = await Project.find(query).sort({ displayOrder: 1, createdAt: -1 });
     return res.status(200).json({ projects });
   } catch (error) {

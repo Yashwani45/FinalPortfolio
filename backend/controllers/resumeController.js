@@ -5,6 +5,18 @@ import Resume from '../models/Resume.js';
 // @access  Private/Admin
 export const getResumes = async (req, res) => {
   try {
+    const resCount = await Resume.countDocuments();
+    if (resCount === 0) {
+      console.log('Resumes collection is empty. Auto-seeding default active resume...');
+      await Resume.create({
+        title: 'Yashwani Kushwaha Resume',
+        pdfUrl: '/assets/Ykush-PersonalResume .pdf',
+        version: 'v1.0',
+        isActive: true,
+        downloadCount: 0
+      });
+    }
+
     const resumes = await Resume.find({}).sort({ createdAt: -1 });
     return res.status(200).json({ resumes });
   } catch (error) {

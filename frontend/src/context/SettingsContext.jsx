@@ -11,7 +11,10 @@ export const SettingsProvider = ({ children }) => {
     try {
       const res = await axios.get('/api/settings');
       if (res.data?.settings) {
-        setSettings(res.data.settings);
+        setSettings({
+          ...res.data.settings,
+          web3FormsKey: res.data.web3FormsKey || ''
+        });
       }
     } catch (err) {
       console.error('Error loading settings:', err);

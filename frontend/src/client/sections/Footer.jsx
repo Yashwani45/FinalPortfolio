@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUp, Github, Linkedin, Mail, Instagram } from 'lucide-react';
+import { ArrowUp, Github, Linkedin, Mail, Instagram, Sparkles } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 
 const Footer = () => {
@@ -20,27 +20,33 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-white dark:bg-slate-950 border-t border-slate-100 dark:border-slate-900/60 py-12 relative">
+    <footer className="bg-[#fafbff] dark:bg-[#04060d] border-t border-slate-200/80 dark:border-slate-800/80 py-12 relative z-10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
         
-        {/* Logo and copyright */}
-        <div className="text-center md:text-left">
-          <span className="text-sm font-bold tracking-tight bg-gradient-to-r from-indigo-500 to-pink-500 bg-clip-text text-transparent">
-            Yashwani Kushwaha
-          </span>
-          <p className="text-[11px] text-slate-400 mt-2 font-medium">
-            Copyright &copy; {new Date().getFullYear()} || All Rights Reserved.
+        {/* Brand logo & Copyright */}
+        <div className="flex flex-col items-center md:items-start text-center md:text-left">
+          <div className="flex items-center gap-2 mb-1">
+            <div className="w-6 h-6 rounded-lg bg-orange-500 flex items-center justify-center text-white shadow-md shadow-orange-500/30">
+              <Sparkles className="w-3.5 h-3.5" />
+            </div>
+            <span className="text-base font-black tracking-tight text-slate-900 dark:text-white">
+              Yashwani Kushwaha<span className="text-orange-500">.</span>
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            Developed by Yashwani Kushwaha Copyright &copy; {new Date().getFullYear()}.
           </p>
         </div>
 
-        {/* Social Icons row */}
-        <div className="flex items-center gap-4">
+        {/* Social Icons Dock */}
+        <div className="flex items-center gap-3">
           {socialLinks.github && (
             <a
               href={socialLinks.github}
               target="_blank"
               rel="noreferrer"
-              className="text-slate-400 hover:text-indigo-500 transition-colors"
+              className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-orange-500 hover:border-orange-500/40 transition-all shadow-md"
+              title="GitHub"
             >
               <Github className="w-4 h-4" />
             </a>
@@ -50,7 +56,8 @@ const Footer = () => {
               href={socialLinks.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="text-slate-400 hover:text-indigo-500 transition-colors"
+              className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-orange-500 hover:border-orange-500/40 transition-all shadow-md"
+              title="LinkedIn"
             >
               <Linkedin className="w-4 h-4" />
             </a>
@@ -58,7 +65,8 @@ const Footer = () => {
           {socialLinks.email && (
             <a
               href={`mailto:${socialLinks.email}`}
-              className="text-slate-400 hover:text-indigo-500 transition-colors"
+              className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-orange-500 hover:border-orange-500/40 transition-all shadow-md"
+              title="Email"
             >
               <Mail className="w-4 h-4" />
             </a>
@@ -68,7 +76,8 @@ const Footer = () => {
               href={socialLinks.instagram}
               target="_blank"
               rel="noreferrer"
-              className="text-slate-400 hover:text-indigo-500 transition-colors"
+              className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-orange-500 hover:border-orange-500/40 transition-all shadow-md"
+              title="Instagram"
             >
               <Instagram className="w-4 h-4" />
             </a>
@@ -76,11 +85,11 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Floating scroll to top button */}
+      {/* Floating Back to Top Button */}
       {showTopBtn && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 p-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 transition-all z-40 cursor-pointer"
+          className="fixed bottom-6 right-6 p-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white shadow-xl shadow-orange-500/30 hover:scale-110 transition-all z-40 cursor-pointer"
           title="Back to Top"
         >
           <ArrowUp className="w-4 h-4" />

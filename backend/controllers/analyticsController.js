@@ -1,5 +1,7 @@
 import Project from '../models/Project.js';
+import Skill from '../models/Skill.js';
 import Certificate from '../models/Certificate.js';
+import Experience from '../models/Experience.js';
 import Achievement from '../models/Achievement.js';
 import Blog from '../models/Blog.js';
 import Resume from '../models/Resume.js';
@@ -20,9 +22,12 @@ export const getDashboardStats = async (req, res) => {
   try {
     // 1. Fetch Quick Count Stats
     const projectCount = await Project.countDocuments();
+    const skillCount = await Skill.countDocuments();
     const certificateCount = await Certificate.countDocuments();
+    const experienceCount = await Experience.countDocuments();
     const achievementCount = await Achievement.countDocuments();
     const blogCount = await Blog.countDocuments();
+    const totalMessagesCount = await ContactMessage.countDocuments();
     const unreadMessagesCount = await ContactMessage.countDocuments({ isReplied: false });
 
     // 2. Fetch Resume Downloads
@@ -71,21 +76,28 @@ export const getDashboardStats = async (req, res) => {
       visitors: stat.ips.length
     }));
 
-    // If there are days with no traffic, we could fill them, but let's let the chart display active dates.
+    // 6. Fetch Recent Projects & Messages for Dashboard View
+    const recentProjects = await Project.find({}).sort({ createdAt: -1 }).limit(5);
+    const recentMessages = await ContactMessage.find({}).sort({ createdAt: -1 }).limit(5);
 
     return res.status(200).json({
       counts: {
         projects: projectCount,
+        skills: skillCount,
         certificates: certificateCount,
+        experiences: experienceCount,
         achievements: achievementCount,
         blogs: blogCount,
+        messages: totalMessagesCount,
         unreadMessages: unreadMessagesCount,
         resumeDownloads: totalResumeDownloads,
         totalPageViews,
         totalUniqueVisitors
       },
       devices,
-      timeline
+      timeline,
+      recentProjects,
+      recentMessages
     });
   } catch (error) {
     console.error('Analytics aggregation error:', error);

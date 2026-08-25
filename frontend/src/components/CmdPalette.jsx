@@ -28,7 +28,6 @@ const CmdPalette = () => {
     { id: 'resume', title: 'Download Resume (CV)', category: 'Actions', icon: FileText, action: () => window.open('/api/resumes/download/active', '_blank') },
     { id: 'github', title: 'Open GitHub Profile', category: 'Links', icon: Github, action: () => window.open('https://github.com/Yashwani45', '_blank') },
     { id: 'linkedin', title: 'Open LinkedIn Profile', category: 'Links', icon: Linkedin, action: () => window.open('https://www.linkedin.com/in/yashwani-kushwaha-3942842a5', '_blank') },
-    { id: 'admin', title: 'Go to Admin Dashboard', category: 'System', icon: Shield, action: () => navigate('/admin') },
   ];
 
   // Helper to scroll to section smoothly

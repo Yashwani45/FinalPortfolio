@@ -2,7 +2,6 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home, ArrowLeft, Search, Ghost } from 'lucide-react';
-import CustomCursor from '../../components/CustomCursor';
 import InteractiveBackground from '../../components/InteractiveBackground';
 
 const NotFound = () => {
@@ -10,7 +9,6 @@ const NotFound = () => {
 
   return (
     <>
-      <CustomCursor />
       <InteractiveBackground />
 
       <div className="min-h-screen flex items-center justify-center px-4 relative z-10">

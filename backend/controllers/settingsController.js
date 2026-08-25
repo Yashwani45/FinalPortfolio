@@ -10,7 +10,11 @@ export const getSettings = async (req, res) => {
       // Auto-create default settings document if it doesn't exist
       settings = await Settings.create({});
     }
-    return res.status(200).json({ settings });
+    // Return settings along with the Web3Forms key from .env (for client-side submission)
+    return res.status(200).json({ 
+      settings,
+      web3FormsKey: process.env.Web3 || process.env.WEB3 || process.env.WEB3_FORMS_KEY || ''
+    });
   } catch (error) {
     return res.status(500).json({ message: 'Error retrieving settings', error: error.message });
   }

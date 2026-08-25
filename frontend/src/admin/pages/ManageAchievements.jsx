@@ -1,18 +1,14 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import toast from "react-hot-toast";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Trophy,
-  Loader2,
-  ExternalLink,
-  Calendar,
-} from "lucide-react";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Trophy, Plus, Search, Filter, Edit3, Trash2, X, 
+  ExternalLink, Calendar, Award, Star, CheckCircle2 
+} from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const CATEGORIES = [
+  "All",
   "Competitive Programming",
   "Research Work",
   "Hackathon",
@@ -24,10 +20,10 @@ const CATEGORIES = [
 const categoryColors = {
   "Competitive Programming": "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
   "Research Work": "bg-purple-500/10 text-purple-400 border-purple-500/20",
-  Hackathon: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-  "Open Source": "bg-green-500/10 text-green-400 border-green-500/20",
-  Awards: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-  General: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+  "Hackathon": "bg-orange-500/10 text-orange-400 border-orange-500/20",
+  "Open Source": "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  "Awards": "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  "General": "bg-slate-500/10 text-slate-400 border-slate-500/20",
 };
 
 const emptyForm = {
@@ -42,19 +38,23 @@ const emptyForm = {
 export default function ManageAchievements() {
   const [achievements, setAchievements] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
+  
+  // Modal State
+  const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
-
-  useEffect(() => {
-    fetchAchievements();
-  }, []);
+  const [submitting, setSubmitting] = useState(false);
+  
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
 
   const fetchAchievements = async () => {
     try {
+      setLoading(true);
       const { data } = await axios.get("/api/achievements");
-      setAchievements(data);
+      setAchievements(data.achievements || []);
     } catch {
       toast.error("Failed to load achievements");
     } finally {
@@ -62,10 +62,14 @@ export default function ManageAchievements() {
     }
   };
 
+  useEffect(() => {
+    fetchAchievements();
+  }, []);
+
   const openAdd = () => {
     setEditingId(null);
     setForm(emptyForm);
-    setShowModal(true);
+    setModalOpen(true);
   };
 
   const openEdit = (item) => {
@@ -78,7 +82,7 @@ export default function ManageAchievements() {
       imageUrl: item.imageUrl || "",
       link: item.link || "",
     });
-    setShowModal(true);
+    setModalOpen(true);
   };
 
   const handleChange = (e) => {
@@ -92,293 +96,382 @@ export default function ManageAchievements() {
       return;
     }
 
-    setSaving(true);
+    setSubmitting(true);
     try {
       if (editingId) {
         await axios.put(`/api/achievements/${editingId}`, form);
-        toast.success("Achievement updated");
+        toast.success("Achievement updated successfully!");
       } else {
         await axios.post("/api/achievements", form);
-        toast.success("Achievement added");
+        toast.success("Achievement added successfully!");
       }
-      setShowModal(false);
+      setModalOpen(false);
+      setForm(emptyForm);
+      setEditingId(null);
       fetchAchievements();
-    } catch {
-      toast.error("Failed to save achievement");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to save achievement");
     } finally {
-      setSaving(false);
+      setSubmitting(false);
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this achievement?")) return;
+  const handleDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await axios.delete(`/api/achievements/${id}`);
-      toast.success("Achievement deleted");
+      await axios.delete(`/api/achievements/${itemToDelete}`);
+      toast.success("Achievement deleted successfully");
+      setDeleteModalOpen(false);
+      setItemToDelete(null);
       fetchAchievements();
     } catch {
       toast.error("Failed to delete achievement");
     }
   };
 
-  const formatDate = (d) => {
-    if (!d) return "";
-    return new Date(d).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  const inputClass =
-    "w-full px-4 py-2.5 text-sm rounded-xl border border-slate-800 bg-slate-950/50 text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+  // Filtered List
+  const filteredAchievements = achievements.filter((item) => {
+    const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
+    const matchesSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+    <div className="space-y-6 pb-12">
+      
+      {/* Header Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Achievements</h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Manage your awards, hackathons & milestones
-          </p>
+          <div className="flex items-center gap-2 mb-1">
+            <Trophy className="w-5 h-5 text-orange-500" />
+            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Achievements & Honors</h1>
+          </div>
+          <p className="text-xs text-slate-500">Manage competitive programming ranks, hackathon wins, and awards.</p>
         </div>
+
         <button
           onClick={openAdd}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-indigo-600 hover:bg-indigo-500 transition-colors"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold text-xs shadow-lg shadow-orange-500/20 hover:opacity-95 transition-all cursor-pointer"
         >
-          <Plus size={16} />
-          Add New
+          <Plus className="w-4 h-4" />
+          Add Achievement
         </button>
       </div>
 
-      {/* Loading */}
-      {loading && (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="animate-spin text-indigo-400" size={28} />
+      {/* Filter & Search Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search achievement title..."
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-orange-500 font-medium"
+          />
         </div>
-      )}
 
-      {/* Empty state */}
-      {!loading && achievements.length === 0 && (
-        <div className="text-center py-20 text-slate-500">
-          <Trophy size={40} className="mx-auto mb-3 opacity-40" />
-          <p className="text-sm">No achievements yet. Add your first one!</p>
-        </div>
-      )}
-
-      {/* Card grid */}
-      {!loading && achievements.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {achievements.map((item) => (
-            <div
-              key={item._id}
-              className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col"
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                activeCategory === cat
+                  ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20'
+                  : 'bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-700'
+              }`}
             >
-              {/* Image */}
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Grid Display */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="h-56 bg-slate-900/60 rounded-3xl border border-slate-800 animate-pulse" />
+          ))}
+        </div>
+      ) : filteredAchievements.length === 0 ? (
+        <div className="text-center py-16 bg-slate-900/40 border border-dashed border-slate-800 rounded-3xl">
+          <Trophy className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+          <h3 className="text-sm font-bold text-slate-300">No Achievements Found</h3>
+          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            {searchQuery ? 'No records match your search query.' : 'Click "Add Achievement" to populate your competitive programming and hackathon wins.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredAchievements.map((item) => (
+            <motion.div
+              key={item._id}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-slate-900/90 border border-slate-800/80 rounded-3xl overflow-hidden flex flex-col justify-between hover:border-purple-500/40 transition-all shadow-xl group"
+            >
+              {/* Optional Header Image Preview */}
               {item.imageUrl && (
-                <img
-                  src={item.imageUrl}
-                  alt={item.title}
-                  className="w-full h-36 object-cover"
-                />
+                <div className="relative h-40 bg-slate-950 overflow-hidden">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                </div>
               )}
 
-              <div className="p-5 flex flex-col flex-1">
-                {/* Category + date */}
-                <div className="flex items-center justify-between mb-3">
-                  <span
-                    className={`px-2.5 py-0.5 text-[11px] font-medium rounded-full border ${
-                      categoryColors[item.category] ||
-                      categoryColors["General"]
-                    }`}
-                  >
-                    {item.category}
-                  </span>
-                  {item.date && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                      <Calendar size={11} />
-                      {formatDate(item.date)}
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${categoryColors[item.category] || categoryColors.General}`}>
+                      {item.category || 'General'}
                     </span>
+
+                    {item.date && (
+                      <span className="text-[11px] text-slate-500 font-mono">
+                        {item.date.slice(0, 10)}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="text-sm font-bold text-white group-hover:text-purple-400 transition-colors">
+                    {item.title}
+                  </h3>
+                  
+                  {item.description && (
+                    <p className="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed">
+                      {item.description}
+                    </p>
                   )}
                 </div>
 
-                {/* Title */}
-                <h3 className="text-sm font-semibold leading-snug mb-1.5 line-clamp-2">
-                  {item.title}
-                </h3>
-
-                {/* Description preview */}
-                {item.description && (
-                  <p className="text-xs text-slate-400 line-clamp-3 mb-4">
-                    {item.description}
-                  </p>
-                )}
-
-                <div className="mt-auto flex items-center justify-between pt-3 border-t border-slate-800">
+                {/* Footer Actions */}
+                <div className="flex items-center justify-between pt-4 mt-4 border-t border-slate-800/80">
                   {item.link ? (
                     <a
                       href={item.link}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-400 hover:text-purple-300 transition-colors"
                     >
-                      <ExternalLink size={12} /> View
+                      View Certificate <ExternalLink className="w-3 h-3" />
                     </a>
                   ) : (
-                    <span />
+                    <span className="text-[11px] text-slate-600 font-medium">No link attached</span>
                   )}
 
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => openEdit(item)}
-                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors"
-                      title="Edit"
+                      className="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-indigo-400 hover:bg-slate-800 transition-colors cursor-pointer"
+                      title="Edit Achievement"
                     >
-                      <Pencil size={14} />
+                      <Edit3 className="w-3.5 h-3.5" />
                     </button>
                     <button
-                      onClick={() => handleDelete(item._id)}
-                      className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                      title="Delete"
+                      onClick={() => {
+                        setItemToDelete(item._id);
+                        setDeleteModalOpen(true);
+                      }}
+                      className="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      title="Delete Achievement"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}
 
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
-              <h2 className="text-lg font-semibold">
-                {editingId ? "Edit Achievement" : "Add Achievement"}
-              </h2>
-              <button
-                onClick={() => setShowModal(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      {/* Modal Form */}
+      <AnimatePresence>
+        {modalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setModalOpen(false)}
+              className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
+            />
 
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                  Title <span className="text-red-400">*</span>
-                </label>
-                <input
-                  name="title"
-                  value={form.title}
-                  onChange={handleChange}
-                  placeholder="1st Place in XYZ Hackathon"
-                  className={inputClass}
-                />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 z-50 text-slate-900"
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-purple-400" />
+                  <h3 className="text-base font-bold text-slate-900">
+                    {editingId ? 'Edit Achievement' : 'Add New Achievement'}
+                  </h3>
+                </div>
+                <button onClick={() => setModalOpen(false)} className="p-1 rounded-lg text-slate-400 hover:text-white">
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                  Description
-                </label>
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  rows={4}
-                  placeholder="Describe your achievement..."
-                  className={inputClass + " resize-none"}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                    Date
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Achievement Title *
                   </label>
                   <input
-                    type="date"
-                    name="date"
-                    value={form.date}
+                    type="text"
+                    name="title"
+                    required
+                    value={form.title}
                     onChange={handleChange}
-                    className={inputClass}
+                    placeholder="e.g. 1st Rank in National Hackathon 2025"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-orange-500 font-medium"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                    Category
-                  </label>
-                  <select
-                    name="category"
-                    value={form.category}
-                    onChange={handleChange}
-                    className={inputClass}
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      Category *
+                    </label>
+                    <select
+                      name="category"
+                      value={form.category}
+                      onChange={handleChange}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-orange-500 font-medium"
+                    >
+                      {CATEGORIES.filter(c => c !== 'All').map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      name="date"
+                      value={form.date}
+                      onChange={handleChange}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-orange-500 font-medium"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                  Image URL{" "}
-                  <span className="text-slate-600">(optional)</span>
-                </label>
-                <input
-                  name="imageUrl"
-                  value={form.imageUrl}
-                  onChange={handleChange}
-                  placeholder="https://..."
-                  className={inputClass}
-                />
-              </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    name="description"
+                    value={form.description}
+                    onChange={handleChange}
+                    placeholder="Provide details about rank, score, or project summary..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-orange-500 font-medium"
+                  />
+                </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                  Link <span className="text-slate-600">(optional)</span>
-                </label>
-                <input
-                  name="link"
-                  value={form.link}
-                  onChange={handleChange}
-                  placeholder="https://..."
-                  className={inputClass}
-                />
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      Banner Image URL
+                    </label>
+                    <input
+                      type="url"
+                      name="imageUrl"
+                      value={form.imageUrl}
+                      onChange={handleChange}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-orange-500 font-medium"
+                    />
+                  </div>
 
-              {/* Actions */}
-              <div className="flex justify-end gap-3 pt-2">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      External Proof Link
+                    </label>
+                    <input
+                      type="url"
+                      name="link"
+                      value={form.link}
+                      onChange={handleChange}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-orange-500 font-medium"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="px-4 py-2 rounded-xl border border-slate-800 text-xs font-semibold text-slate-400 hover:bg-slate-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-xs font-semibold text-white shadow-lg shadow-orange-500/20 hover:opacity-95 disabled:opacity-50"
+                  >
+                    {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Create Achievement'}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Delete Confirmation Modal */}
+      <AnimatePresence>
+        {deleteModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDeleteModalOpen(false)}
+              className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 text-center z-50 text-slate-900 shadow-2xl"
+            >
+              <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-400 mx-auto flex items-center justify-center mb-4">
+                <Trash2 className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">Delete Achievement?</h3>
+              <p className="text-xs text-slate-400 mt-1">This action cannot be undone. The achievement entry will be removed.</p>
+              <div className="flex items-center justify-center gap-3 mt-6">
                 <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 transition-colors"
+                  onClick={() => setDeleteModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-slate-800 text-xs font-semibold text-slate-400 hover:bg-slate-800"
                 >
                   Cancel
                 </button>
                 <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 transition-colors"
+                  onClick={handleDelete}
+                  className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white shadow-lg shadow-red-600/20"
                 >
-                  {saving && <Loader2 size={14} className="animate-spin" />}
-                  {editingId ? "Update" : "Create"}
+                  Confirm Delete
                 </button>
               </div>
-            </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }

@@ -8,9 +8,9 @@ export const getBlogs = async (req, res) => {
   const query = {};
 
   // For public client requests, only return published blogs unless admin is viewing drafts
-  if (status) {
+  if (status && status !== 'all') {
     query.status = status;
-  } else {
+  } else if (!status) {
     // Default to published for guest views
     query.status = 'published';
   }

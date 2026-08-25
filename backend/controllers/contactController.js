@@ -18,6 +18,9 @@ export const sendMessage = async (req, res) => {
       subject,
       message,
     });
+
+
+
     return res.status(201).json({ message: 'Message sent successfully! I will get back to you soon.', newMessage });
   } catch (error) {
     return res.status(500).json({ message: 'Failed to submit contact message', error: error.message });

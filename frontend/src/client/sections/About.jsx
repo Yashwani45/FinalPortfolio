@@ -1,147 +1,133 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useSettings } from '../../context/SettingsContext';
-import { BookOpen, MapPin, Calendar, Award, FileText } from 'lucide-react';
 
 const About = () => {
   const { settings } = useSettings();
   const homepage = settings?.homepage || {};
 
-  const educationList = [
-    {
-      level: 'Under Graduate - B.Tech (Computer Science & Engineering)',
-      school: 'Bansal College of Engineering',
-      location: 'Mandideep, Bhopal',
-      duration: '2023 - 2027',
-      score: 'Percentage - 85.6% or CGPA - 8.56',
-    },
-    {
-      level: 'Higher Secondary School',
-      school: 'Govt Girls Higher Secondary School',
-      location: 'Seoni-Malwa, Madhya Pradesh',
-      duration: '2022 - 2023',
-      score: 'Percentage - 80%',
-    },
-    {
-      level: 'Secondary School',
-      school: 'Prayagi Shiksha Niketan High School',
-      location: 'Seoni-Malwa, Madhya Pradesh',
-      duration: '2020 - 2021',
-      score: 'Percentage - 77%',
-    },
-  ];
-
   return (
-    <section id="about" className="py-20 relative overflow-hidden">
+    <section id="about" className="py-24 relative overflow-hidden bg-[#fafbff] dark:bg-[#060913] transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         
-        {/* Title */}
-        <div className="flex flex-col items-center text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-800 dark:text-white">
-            About Me
-          </h2>
-          <div className="w-12 h-1 bg-gradient-to-r from-indigo-500 to-pink-500 rounded-full mt-3" />
-          <p className="text-slate-500 dark:text-slate-400 mt-4 max-w-lg text-sm">
-            Getting to know my technical motivation, academic credentials, and career goals.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
-          {/* Left Column: Personal Introduction & Stats */}
-          <div className="lg:col-span-6 flex flex-col space-y-6">
-            <h3 className="text-xl md:text-2xl font-bold text-slate-800 dark:text-white">
-              My Passion for Creating and Solving
-            </h3>
+          {/* Left Column: Story & Headline */}
+          <div className="lg:col-span-7 flex flex-col space-y-6">
             
-            <p className="text-slate-500 dark:text-slate-400 leading-relaxed text-sm">
-              I am Yashwani Kushwaha, a final-year B.Tech CSE student at Bansal College of Engineering. I possess strong logical reasoning, algorithmic problem-solving capabilities, and a love for web development. 
-            </p>
+            {/* Category Indicator */}
+            <motion.div
+              initial={{ opacity: 0, x: -15 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center gap-2"
+            >
+              <div className="w-6 h-0.5 bg-orange-500 rounded-full" />
+              <span className="text-xs font-black uppercase tracking-widest text-orange-500">ABOUT</span>
+            </motion.div>
+
+            {/* Main Headline */}
+            <motion.h2 
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-tight"
+            >
+              I didn't start with a plan to become an{' '}
+              <span className="text-orange-500 inline-block">engineer.</span>
+            </motion.h2>
+
+            {/* Story Paragraphs */}
+            <motion.p 
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-medium"
+            >
+              It started with curiosity — opening DevTools and wondering how websites worked. I changed a color, saw the page respond instantly, and thought: <strong className="text-slate-900 dark:text-white font-bold">I can build things like this.</strong>
+            </motion.p>
             
-            <p className="text-slate-500 dark:text-slate-400 leading-relaxed text-sm">
-              Throughout my academic journey, I have focused on core computer science fundamentals—covering System Design, SQL Databases, MERN Stack web application architectures, and competitive programming. I am actively preparing for placements, internships, and freelance projects where I can deliver value and learn alongside seasoned engineers.
-            </p>
+            <div className="w-12 h-0.5 bg-orange-500/40 rounded-full" />
 
-            {/* Quick Stat Tiles */}
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div className="glass-card p-4 rounded-xl border border-slate-100 dark:border-slate-800 text-center">
-                <div className="text-2xl font-black text-indigo-500">8.56</div>
-                <div className="text-xs text-slate-400 font-semibold mt-1">B.Tech CGPA</div>
-              </div>
-              <div className="glass-card p-4 rounded-xl border border-slate-100 dark:border-slate-800 text-center">
-                <div className="text-2xl font-black text-indigo-500">800+</div>
-                <div className="text-xs text-slate-400 font-semibold mt-1">Problems Solved</div>
-              </div>
-            </div>
+            <motion.p 
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-medium"
+            >
+              I moved from copying tutorials to solving real problems. The biggest shift was asking <strong className="text-slate-900 dark:text-white font-bold">"what does the user actually need?"</strong> That question changed how I build.
+            </motion.p>
 
-            <div className="pt-4">
-              <a
-                href="/api/resumes/download/active"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 hover:bg-indigo-500 hover:text-white text-indigo-600 dark:text-indigo-400 font-semibold transition-all text-xs"
-              >
-                <FileText className="w-4 h-4" />
-                View Full Resume Version
-              </a>
-            </div>
+            <div className="w-12 h-0.5 bg-orange-500/40 rounded-full" />
+
+            <motion.p 
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 italic"
+            >
+              Every project, every mistake, every late-night debug session has shaped how I think about building software.
+            </motion.p>
+
           </div>
 
-          {/* Right Column: Education Timeline */}
-          <div id="education" className="lg:col-span-6 flex flex-col space-y-6">
-            <h3 className="text-xl md:text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-indigo-500" />
-              Academic History
-            </h3>
+          {/* Right Column: 3D ID Badge Lanyard Clip Visual */}
+          <div className="lg:col-span-5 flex justify-center items-center relative">
+            <motion.div
+              initial={{ opacity: 0, rotate: 12, y: 20 }}
+              whileInView={{ opacity: 1, rotate: 6, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="relative max-w-[280px] sm:max-w-[320px] group"
+            >
+              {/* Lanyard Strap Header Visual */}
+              <div className="flex flex-col items-center -mb-4 z-20 relative">
+                <div className="w-10 h-24 bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 dark:from-slate-800 dark:to-slate-700 rounded-sm shadow-md border-x border-slate-300 dark:border-slate-700" />
+                <div className="w-12 h-6 rounded-full border-4 border-slate-400 dark:border-slate-600 bg-slate-200 dark:bg-slate-800 -mt-2 shadow-inner" />
+              </div>
 
-            <div className="relative border-l border-slate-200 dark:border-slate-800 pl-6 ml-2 space-y-8">
-              {educationList.map((edu, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: 20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="relative group"
-                >
-                  {/* Timeline bullet dot */}
-                  <span className="absolute -left-[31px] top-1.5 w-4.5 h-4.5 rounded-full bg-white dark:bg-slate-900 border-2 border-indigo-500 flex items-center justify-center group-hover:scale-120 transition-transform">
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
-                  </span>
+              {/* ID Card Box */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl backdrop-blur-xl text-center space-y-4 relative z-10 group-hover:rotate-0 transition-transform duration-500">
+                
+                {/* Lanyard Slot Hole */}
+                <div className="w-12 h-3 mx-auto bg-slate-200 dark:bg-slate-800 rounded-full border border-slate-300 dark:border-slate-700 shadow-inner" />
 
-                  {/* Education content block */}
-                  <div className="glass-card p-5 rounded-xl border border-slate-100 dark:border-slate-800/80 shadow-sm hover:shadow-md transition-shadow">
-                    <h4 className="font-bold text-slate-800 dark:text-white text-sm md:text-base">
-                      {edu.level}
-                    </h4>
-                    <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-1">
-                      {edu.school}
-                    </p>
-                    
-                    <div className="flex flex-wrap items-center gap-4 mt-3 text-[11px] text-slate-400">
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5" />
-                        {edu.location}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {edu.duration}
-                      </span>
-                    </div>
+                {/* Portrait Picture */}
+                <div className="w-44 h-52 mx-auto rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md">
+                  <img
+                    src={homepage.profileImage || '/assets/profile.jpeg'}
+                    alt="Yashwani Kushwaha"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      if (e.target.src.includes('/assets/profile.jpeg')) {
+                        e.target.src = '/profile.jpeg';
+                      } else {
+                        e.target.onerror = null;
+                        e.target.src = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400';
+                      }
+                    }}
+                  />
+                </div>
 
-                    <div className="mt-3 flex items-center gap-1.5 bg-indigo-500/5 dark:bg-indigo-500/10 px-2.5 py-1.5 rounded-md border border-indigo-500/10 w-fit">
-                      <Award className="w-3.5 h-3.5 text-indigo-500" />
-                      <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                        {edu.score}
-                      </span>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                {/* ID Badge Details */}
+                <div>
+                  <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                    Web Developer
+                  </h3>
+                  <p className="text-xs font-bold text-orange-500 uppercase tracking-widest mt-1">
+                    B.Tech CSE • 2023 - 2027
+                  </p>
+                </div>
+
+              </div>
+            </motion.div>
           </div>
 
         </div>
+
       </div>
     </section>
   );

@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import User from '../models/User.js';
+import Admin from '../models/Admin.js';
 import Project from '../models/Project.js';
 import Skill from '../models/Skill.js';
 import Experience from '../models/Experience.js';
@@ -23,7 +23,7 @@ const seedDatabase = async () => {
     console.log('Connected to database for seeding...');
 
     // Clear existing data
-    await User.deleteMany({});
+    await Admin.deleteMany({});
     await Project.deleteMany({});
     await Skill.deleteMany({});
     await Experience.deleteMany({});
@@ -38,8 +38,8 @@ const seedDatabase = async () => {
     const adminUsername = process.env.ADMIN_USERNAME || 'admin';
     const adminPassword = process.env.ADMIN_PASSWORD || 'AdminSecurePassword2026!';
 
-    await User.create({
-      username: adminUsername,
+    await Admin.create({
+      fullName: 'Yashwani Kushwaha',
       email: adminEmail,
       password: adminPassword,
       role: 'admin',

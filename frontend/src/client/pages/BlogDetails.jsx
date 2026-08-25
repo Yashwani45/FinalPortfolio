@@ -5,7 +5,6 @@ import ReactMarkdown from 'react-markdown';
 import { Calendar, Clock, ArrowLeft, Tag, BookOpen } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../sections/Footer';
-import CustomCursor from '../../components/CustomCursor';
 import InteractiveBackground from '../../components/InteractiveBackground';
 
 const BlogDetails = () => {
@@ -94,7 +93,6 @@ const BlogDetails = () => {
 
   return (
     <>
-      <CustomCursor />
       <InteractiveBackground />
       <Navbar />
       

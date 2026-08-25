@@ -12,8 +12,13 @@ export const AdminAuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Check Login Status
+// Check Login Status
   useEffect(() => {
+    const storedToken = localStorage.getItem("adminToken");
+    if (storedToken) {
+      axios.defaults.headers.common["Authorization"] = `Bearer ${storedToken}`;
+    }
+
     const checkAuth = async () => {
       try {
         const res = await axios.get("/api/auth/me");
@@ -25,6 +30,8 @@ export const AdminAuthProvider = ({ children }) => {
       } catch (err) {
         setAdminUser(null);
         setIsAuthenticated(false);
+        localStorage.removeItem("adminToken");
+        delete axios.defaults.headers.common["Authorization"];
       } finally {
         setLoading(false);
       }
@@ -42,6 +49,10 @@ export const AdminAuthProvider = ({ children }) => {
       });
 
       if (res.data.user) {
+        if (res.data.token) {
+          localStorage.setItem("adminToken", res.data.token);
+          axios.defaults.headers.common["Authorization"] = `Bearer ${res.data.token}`;
+        }
         setAdminUser(res.data.user);
         setIsAuthenticated(true);
 
@@ -69,6 +80,8 @@ export const AdminAuthProvider = ({ children }) => {
       await axios.post("/api/auth/logout");
     } catch (err) {}
 
+    localStorage.removeItem("adminToken");
+    delete axios.defaults.headers.common["Authorization"];
     setAdminUser(null);
     setIsAuthenticated(false);
   };
